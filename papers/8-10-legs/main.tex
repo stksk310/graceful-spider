@@ -1,0 +1,902 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+% ---------------------------------------------------------------- theorems
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newtheorem*{maintheorem}{Main Theorem}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Sp}{S}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\lean}[1]{\texttt{#1}}
+\DeclareMathOperator{\HZ}{HZ}
+
+% ---------------------------------------------------------------- Lean listings
+\lstdefinelanguage{lean4}{
+  morekeywords={theorem,def,abbrev,structure,inductive,where,fun,by,let,have,show,
+    from,exact,open,namespace,end,import,Prop,Type},
+  sensitive=true,
+  morecomment=[l]{--},
+  morestring=[b]"
+}
+\lstset{
+  language=lean4,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!60},
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{black!30},
+  xleftmargin=1em,
+  xrightmargin=1em,
+  aboveskip=0.8em,
+  belowskip=0.8em,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {∀}{{$\forall$}}1 {∃}{{$\exists$}}1 {→}{{$\to$}}1 {∧}{{$\wedge$}}1
+    {∨}{{$\vee$}}1 {≤}{{$\le$}}1 {≠}{{$\ne$}}1 {¬}{{$\neg$}}1
+    {ℤ}{{$\mathbb{Z}$}}1 {ℕ}{{$\mathbb{N}$}}1 {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1
+}
+
+\title{Every spider with eight, nine or ten legs is graceful,\\
+  with a proof checked in Lean~4}
+\author{Keisuke Sato\\[2pt]
+  \small Independent researcher\\
+  \small\texttt{stksk310@gmail.com}}
+\date{Preliminary version, 15 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A spider is a tree with at most one vertex of degree greater than two.
+We prove that every spider with exactly eight, nine or ten legs, of arbitrary
+positive lengths, has a graceful labeling.
+Gracefulness was previously known for spiders with at most six legs, and a
+recent computer-assisted preprint treats seven legs; to our knowledge no
+complete result for eight or more legs of unrestricted lengths was known.
+The proof reduces the problem to the existence of $\alpha$-labelings with hub
+label~$0$ for spiders with two, three and four legs: for two and three legs
+outside explicit finite lists of exceptions, and for four legs whenever the
+longest leg has length at least~$13$.
+These \emph{supply} labelings are combined with the inner parts by a fusion
+principle and by nested path constructions.
+For four legs we use a translation-invariant calculus of reusable parts and
+pumps in a row/column grid when the longest leg has length at least~$72$, and
+about $1.09$ million kernel-checked instances below this bound.
+We also show that the bound $13$ cannot be lowered.
+The proof of the main theorem, including every finite computation, is
+formalized in Lean~4 with Mathlib.
+The final theorem depends only on the axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}; it uses no
+\lean{native\_decide} and no additional axiom.
+\end{abstract}
+
+\noindent\textbf{Keywords:} graceful labeling, $\alpha$-labeling, spider,
+graceful tree conjecture, formal verification, Lean~4.
+
+\noindent\textbf{MSC 2020:} 05C78 (primary); 05C05, 68V15, 68V20.
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+Let $G$ be a graph with $q$ edges.
+A \emph{graceful labeling} of $G$ is an injective map
+$f\colon V(G)\to\{0,1,\dots,q\}$ such that the edge labels
+$|f(u)-f(v)|$, $uv\in E(G)$, are pairwise distinct, and hence are exactly
+$1,\dots,q$.
+Graceful labelings were introduced by Rosa~\cite{Rosa1967} under the name
+$\beta$-valuations.
+The Graceful Tree Conjecture of Ringel and Kotzig asserts that every tree is
+graceful~\cite{Ringel1964,Rosa1967}.
+It remains open, and Gallian's dynamic survey~\cite{Gallian} records the
+extensive literature on special classes of trees.
+
+For positive integers $\ell_1,\dots,\ell_k$ let
+$\Sp(\ell_1,\dots,\ell_k)$ denote the tree obtained from $k$ paths of lengths
+$\ell_1,\dots,\ell_k$ (counted in edges) by identifying one endpoint of each
+path.
+The identified vertex is the \emph{hub} and the paths are the \emph{legs}.
+For $k\ge 3$ these trees are exactly the spiders with $k$ legs.
+Huang, Kotzig and Rosa~\cite{HuangKotzigRosa1982} proved that trees with at
+most four leaves are graceful.
+Bahls, Lake and Wertheim~\cite{BahlsLakeWertheim2010} treated spiders whose
+leg lengths differ by at most one.
+Panpa and Poomsa-ard~\cite{PanpaPoomsaard2016} proved that spiders with at
+most four legs of length greater than one are graceful.
+Panpa, Imnang and Wasuanankul~\cite{PanpaImnangWasuanankul2025} extended this
+to spiders with at most five legs.
+Rhys~\cite{Rhys2026six} proved that every spider with six legs is graceful;
+Gallian's survey~\cite[Section~2.1]{Gallian} records this result, so that
+every spider with at most six legs is graceful.
+In a subsequent preprint, Rhys~\cite{Rhys2026seven} gives a
+computer-assisted proof for seven legs, in which a finite arithmetic cover is
+checked with the SMT solver Z3 and the integer set library isl; that
+manuscript states that it has not undergone external peer review.
+Other recent preprints study further families and reductions:
+Shan and Zhong~\cite{ShanZhong2026} treat families of spiders with rapidly
+growing legs, and Dumitru and Nacu~\cite{DumitruNacu2026} study, among other
+things, a residual formulation for six legs.
+To our knowledge, no complete result for spiders with eight or more legs of
+unrestricted lengths has appeared, and the results above have not been
+checked in a proof assistant.
+Our proof does not use the five-, six- or seven-leg theorems.
+
+\begin{maintheorem}
+Let $k\in\{8,9,10\}$ and let $\ell_1,\dots,\ell_k$ be positive integers.
+Then the spider $\Sp(\ell_1,\dots,\ell_k)$ has a graceful labeling.
+\end{maintheorem}
+
+The labeling is not required to give the hub any particular label, and no
+extra legs or leaves are added.
+The theorem is proved in Lean~4~\cite{Lean4} on top of
+Mathlib~\cite{Mathlib2020}.
+The formal statement is
+\begin{lstlisting}
+theorem graceful810_complete (L : Spider.Arms)
+    (n : L.length = 8 ∨ L.length = 9 ∨ L.length = 10) (p : Spider.Pos L) :
+    Spider.Graceful L
+\end{lstlisting}
+The command
+\begin{lstlisting}
+#print axioms graceful810_complete
+\end{lstlisting}
+reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+The three cases are also stated separately, as \lean{graceful8\_complete},
+\lean{graceful9\_complete} and \lean{graceful10\_complete}.
+The definitions are discussed in \cref{sec:formal}.
+
+\paragraph{Overview.}
+The proof has three layers.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item \emph{Reduction} (\cref{sec:reduction}).
+  A labeling of a spider with $8$, $9$ or $10$ legs is assembled from an
+  $\alpha$-labeling with hub label~$0$ of a spider with $1$, $2$, $3$ or $4$
+  legs (the \emph{shell}) and a hub-zero graceful labeling of the remaining
+  legs (the \emph{core}).
+  The core is produced by nested path constructions whose conditions are
+  explicit integer inequalities.
+\item \emph{Supply} (\cref{sec:supply,sec:A4}).
+  Three statements A2, A3 and A4 provide the shells.
+  A2 and A3 are proved by explicit constructions together with a finite list
+  of certificates.
+  A4 (four legs, longest leg at least $13$) is the main difficulty.
+  We prove it by a grid calculus for longest leg at least $72$, and by
+  $1{,}087{,}429$ kernel-checked instances for longest leg $13,\dots,71$.
+\item \emph{Formalization} (\cref{sec:formal}).
+  Every step, including all finite case analyses and certificates, is checked
+  by the Lean kernel.
+  Python code was used only to generate Lean source files.
+\end{enumerate}
+
+The reduction layer is a human-readable proof; the infinite families of A4 are
+proved as general theorems with finitely many kernel-checked parts.
+The range $13\le d\le 71$ of A4 is settled only by kernel-checked computation,
+so the result as a whole is computer-assisted.
+This preliminary version describes the architecture and the key lemmas.
+The Lean sources, including every certificate, together with the build
+script and verification logs, form the accompanying artifact~\cite{Artifact}.
+
+% =====================================================================
+\section{Labelings of spiders}\label{sec:prelim}
+
+Throughout, $\ell=(\ell_1,\dots,\ell_k)$ is a list of positive integers.
+We write
+\[
+q(\ell)=\sum_{i}\ell_i,\qquad \kappa(\ell)=\sum_i\fl{\ell_i/2}.
+\]
+The tree $\Sp(\ell)$ has $q(\ell)$ edges.
+Its vertices are the hub and the vertices $(i,j)$ at depth $j$ on leg~$i$,
+$1\le j\le\ell_i$.
+Legs of length~$1$ are \emph{unit legs}.
+We freely permute legs; all statements are invariant under permutation.
+Concatenation of lists is written $(\ell,m)$, so $\Sp(\ell,m)$ is obtained
+from $\Sp(\ell)$ and $\Sp(m)$ by identifying their hubs.
+
+\begin{definition}\label{def:labelings}
+Let $f$ be a graceful labeling of $\Sp(\ell)$.
+\begin{enumerate}[label=(\alph*)]
+\item $f$ is \emph{hub-zero} (HZ) if $f(\text{hub})=0$.
+\item $f$ is an \emph{$\alpha$-labeling}~\cite{Rosa1967} if there is $\lambda$
+  such that every edge $uv$ satisfies
+  $\min(f(u),f(v))\le\lambda<\max(f(u),f(v))$.
+\item $f$ is a \emph{supply labeling} if it is a hub-zero $\alpha$-labeling.
+  We then say that $\ell$ is \emph{supplied}.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}\label{lem:cut}
+In a supply labeling of $\Sp(\ell)$ the vertices with label at most $\lambda$
+are exactly the vertices at even depth, and $\lambda=\kappa(\ell)$.
+\end{lemma}
+
+\begin{proof}
+Every edge joins a vertex with label $\le\lambda$ to one with label $>\lambda$.
+Since the tree is connected, the two classes are its colour classes.
+The hub has label $0\le\lambda$, so the low class consists of the vertices at
+even depth.
+There are $1+\kappa(\ell)$ of them.
+Since the labels are a bijection onto $\{0,\dots,q\}$, the low class carries
+the labels $0,\dots,\lambda$, so $\lambda=\kappa(\ell)$.
+\end{proof}
+
+Hence the Lean predicate \lean{Spider.Alpha}, which fixes the cut to
+$\kappa(\ell)$ (\cref{sec:formal}), is the same as the existence of a supply
+labeling.
+
+\begin{definition}[{\cite{NotesReduction}}]\label{def:LC}
+A graceful labeling $f$ of $\Sp(\ell)$ with hub label $h$ is \emph{low-cut}
+(LC) with threshold $A$ if $h\le A\le q(\ell)$ and, for every edge $uv$,
+\[
+\min(f(u),f(v))\le A<\max(f(u),f(v))
+\iff |f(u)-f(v)|>A-h .
+\]
+\end{definition}
+
+Every HZ labeling is LC with threshold $A=q(\ell)$.
+
+\begin{lemma}[Outer fusion]\label{lem:fusion}
+If $\ell$ is supplied and $\Sp(m)$ has an HZ labeling, then $\Sp(\ell,m)$ has
+an LC labeling.
+\end{lemma}
+
+\begin{proof}
+Let $n=q(\ell)$, $s=\kappa(\ell)$, $p=q(m)$ and $q=n+p$.
+Keep the HZ labeling $g$ of $\Sp(m)$ and add $s$ to every label.
+Relabel a non-hub vertex of $\Sp(\ell)$ with old label $x$ by $s-x$ if
+$x\le s$ and by $q+s+1-x$ if $x>s$.
+Both hubs receive the label $s$.
+The labels of the $m$-part are $[s,s+p]$ and those of the $\ell$-part fill
+the complement in $[0,q]$.
+An edge of the $\ell$-part with old difference $\delta$ now has difference
+$q+1-\delta$, so these edges realize $p+1,\dots,q$, while the $m$-part keeps
+$1,\dots,p$.
+Exactly the edges of the $\ell$-part cross $A=s+p$, and these are exactly the
+edges with difference larger than $A-s=p$.
+\end{proof}
+
+\begin{lemma}[Unit legs]\label{lem:unit}
+If $\Sp(\ell)$ has an LC labeling, then so does $\Sp(1,\ell)$.
+If $\Sp(\ell)$ has an HZ labeling, then so does $\Sp(1,\ell)$.
+\end{lemma}
+
+\begin{proof}
+Increase every label larger than $A$ by one and give the new leaf the label
+$A+1$.
+The differences that increase are exactly those larger than $A-h$.
+The free value $A-h+1$ is taken by the new edge.
+For HZ labelings take $A=q$: the new leaf gets $q+1$.
+\end{proof}
+
+\begin{corollary}\label{cor:assemble}
+If the legs of $\Sp(L)$ can be split as $L=(\ell,m,1^u)$ with $\ell$ supplied
+and $\Sp(m)$ HZ, then $\Sp(L)$ is graceful.
+\end{corollary}
+
+These three facts are \lean{Spider.attach}, \lean{Low.unit} and
+\lean{Low.graceful} in the formalization.
+
+\paragraph{Paths with a prescribed start.}
+A \emph{graceful sequence} of length $w$ is a permutation
+$P_0,\dots,P_{w-1}$ of $\{0,\dots,w-1\}$ whose consecutive differences
+$|P_{i+1}-P_i|$ are $1,\dots,w-1$.
+It is \emph{alternating} if it alternates between the lower
+$\cl{w/2}$ values and the others, starting with a lower value.
+
+\begin{lemma}[Prescribed starts]\label{lem:C4}
+Let $w\ge1$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $0\le p<w$ there is a graceful sequence of length $w$ with
+  $P_0=p$.
+\item If $0\le 2p<w$ and ($p=0$ or $w\ne 4p+1$), there is an alternating
+  graceful sequence of length $w$ with $P_0=p$.
+\end{enumerate}
+\end{lemma}
+
+In the formalization, (b) is proved by a recursion on the length that
+mirrors large starts and prepends fixed blocks.
+Statement (a) is reduced to (b) by complementation when $2p\ge w$, and
+follows from (b) when $2p<w$, except in the case $w=4p+1$ with $p\ne0$
+excluded in (b); there the proof recurses to a graceful sequence of length
+$2p$ with the same start and prepends a fixed block.
+
+\paragraph{Attaching tails.}
+The central construction of~\cite{NotesReduction} attaches paths (\emph{tails}) to a
+supply labeling.
+Let a supply labeling of $\Sp(\ell)$ with cut $s$ be given, and let tails of
+lengths $w_0,\dots,w_{r-1}$ be attached at the hub or at the ends of legs.
+Put $Q_i=\sum_{j\ge i}w_j$ and $Q=Q_0$.
+Raise every high label by $Q$.
+The free labels then form the interval $[s+1,s+Q]$.
+The tails are filled in a chosen order from both ends of the current free
+interval: intermediate tails use alternating sequences
+(\cref{lem:C4}(b)), and the last tail uses an arbitrary one
+(\cref{lem:C4}(a)).
+The internal differences of the $i$th tail run through
+$[Q_{i+1}+1,\,Q_i-1]$, and the first edges of the tails realize the missing
+differences $Q_0,\dots,Q_{r-1}$.
+The required start of each tail is an explicit integer expression in the leg
+lengths.
+If these starts satisfy the conditions of \cref{lem:C4}, the result is an HZ
+labeling of the extended spider.
+A further option places the first edge of a tail early, as a new maximal label
+of the shell; this preserves the supply property and shifts the forbidden
+starts $w=4p+1$.
+The same mechanism with $r$ tails of equal length $m$ gives a hub-zero
+labeling with offset $s$ of $\Sp(m,\dots,m)$ for every $0\le s<m$.
+
+\paragraph{Doubling.}
+If $\Sp(\ell)$ has an HZ labeling with $p$ edges, replace a non-hub label $x$
+at odd depth by the pair $(2x,\,2p+1-2x)$, and at even depth by the reversed
+pair.
+This gives an HZ labeling of $\Sp(2\ell_1,\dots,2\ell_k)$.
+One leg may in addition be lengthened by one.
+
+% =====================================================================
+\section{The supply theorems}\label{sec:supply}
+
+The reduction of \cref{sec:reduction} needs exactly the following three
+statements.
+
+\begin{theorem}[A2]\label{thm:A2}
+For all positive integers $a,b$ with $(a,b)\ne(2,2)$, the pair $(a,b)$ is
+supplied.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Let $a\le b$.
+The one-leg spider $\Sp(a)$ is supplied by the labels
+$0,a,1,a-1,2,\dots$ along the leg.
+Its cut is $\fl{a/2}$.
+Fusing it with an offset labeling of the leg $b$ (an alternating sequence
+of length $b$ from \cref{lem:C4}(b) with start $\fl{a/2}$) supplies $(a,b)$ whenever
+$b\ge2\fl{a/2}+1$ and $b\ne4\fl{a/2}+1$.
+The pairs left over are $(2t,2t)$, $(2t,4t+1)$ and $(2t+1,4t+1)$ with
+$t\ge1$.
+For $(2t,2t)$ with $t\ge4$, the alternating sequence of length $4t+1$ with
+start $t+1$ has its value $0$ at index $2t$; splitting it there gives the two
+legs.
+For $(w,4t+1)$ with $w\in\{2t,2t+1\}$ (and $t\ge2$ if $w$ is odd), start
+from a supply labeling of $(w,1)$ in which the unit leaf has label $w+1$, at
+distance $\cl{w/2}$ from the cut.
+Then extend the unit leg by $4t$ edges with an alternating sequence of length
+$4t$ and start $\cl{w/2}$.
+The pairs $(4,4)$, $(6,6)$ and $(3,5)$ are explicit labelings.
+The pair $(2,2)$ is the only exception.
+\end{proof}
+
+\begin{theorem}[A3]\label{thm:A3}
+Let $2\le a\le b\le c$ be integers with
+\[
+(a,b,c)\notin E=\{222,223,224,226,233,244,333,344,444,445,446\},
+\]
+where a string of digits denotes a triple.
+Then $(a,b,c)$ is supplied.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For $c\ge7$ (and in fact for all $1\le a\le b\le c$ with $c\ge 7$) this is the
+three-leg supply theorem of the author's earlier formalization.
+It is included in the artifact as \lean{Ariadne.AInfinity.ainf}.
+For $c\ge25$ it combines a construction for $a=1$, a family for
+$(a,b)=(2,3)$ and fourteen pump families.
+For $7\le c\le24$ it uses finite certificates.
+For $c\le6$ there are $35$ sorted triples with $a\ge2$.
+The $24$ triples outside $E$ have explicit labelings checked by the kernel.
+\end{proof}
+
+\begin{theorem}[A4]\label{thm:A4}
+Let $1\le a\le b\le c\le d$ be integers with $d\ge13$.
+Then $(a,b,c,d)$ is supplied.
+\end{theorem}
+
+The bound $13$ is best possible.
+
+\begin{proposition}\label{prop:sharp}
+The spider $\Sp(2,2,2,12)$ has no supply labeling.
+\end{proposition}
+
+\begin{proof}
+Here $q=18$ and $\kappa=9$.
+By \cref{lem:cut}, the even-depth vertices carry $0,\dots,9$ and the odd-depth
+vertices carry $10,\dots,18$.
+Every odd-depth vertex has degree~$2$.
+The even-depth vertices other than the hub are four leaves and five internal
+vertices of degree~$2$.
+Let $L$ be the sum of the four leaf labels.
+Every edge has difference $(\text{high label})-(\text{low label})$, so
+\[
+\sum_{e}|\Delta_e|
+=2\sum_{j=10}^{18}j-\Bigl(2\sum_{i=1}^{9}i-L\Bigr)=162+L .
+\]
+The differences are $1,\dots,18$, with sum $171$, so $L=9$.
+But four distinct positive integers sum to at least $10$.
+\end{proof}
+
+Thus no uniform bound on the longest leg below $13$ can replace the hypothesis
+$d\ge13$ in \cref{thm:A4}.
+The proposition is not needed for the main theorem and is not part of the
+formalization.
+
+% =====================================================================
+\section{From supply to eight, nine and ten legs}\label{sec:reduction}
+
+This section summarizes the reduction of~\cite{NotesReduction}, which is formalized
+in the 74 Lean modules of an earlier, unpublished version of this
+development (the library \lean{R02}).
+A leg is \emph{long} if its length is at least $13$.
+A four-leg spider is always HZ: for longest leg at most $12$ by $1365$
+kernel-checked labelings, and otherwise by \cref{thm:A4}.
+
+\paragraph{Short legs: two coefficient identities.}
+Encode a multiset of leg lengths in $D=\{2,\dots,12\}$ as a monomial in
+Boolean variables $X_2,\dots,X_{12}$.
+Let $H_k$ be the Boolean complete homogeneous polynomial of degree $k$, that is,
+the set of all multisets of $k$ lengths in $D$.
+Let $P_6$ and $P_7$ be the sets of $6$- and $7$-leg multisets for which one of
+the following constructions gives an HZ labeling: equal legs; for seven legs,
+lengths differing by at most one; doubling of a parent built from a four-leg
+spider and unit legs; a supplied shell of one to three legs followed by equal
+tails; or one of $22$ fixed tail-attachment forms.
+Let $A_3=H_3\setminus E$ and let $C_9$ be the explicit family of $9$-leg
+multisets with an HZ labeling for which no triple outside $E$ exists.
+Then
+\[
+P_6=H_6,\qquad A_3P_7+H_1C_9=H_{10}.
+\]
+The first identity says that every spider with six legs of lengths in
+$[2,12]$ is HZ.
+The second says that ten legs of lengths in $[2,12]$ can always be split
+into a supplied triple and a seven-leg HZ spider, or into one leg (always
+supplied) and a nine-leg HZ spider.
+The proof splits the sorted domain $[2,12]^k$ recursively by conditions of
+the form $x_i\le c$ into $540$ boxes for $k=6$ and $726$ boxes for $k=10$.
+On each box a single construction works uniformly, by the following
+\emph{independence lemma} of~\cite{NotesReduction}.
+Fix a form and an assignment of legs, and let the lengths vary independently
+over integer intervals.
+At position $i$ the construction needs a tail of length $w_i$ with a
+prescribed start $p_i$; replace $p_i$ by $z_i=p_i$ or $z_i=w_i-1-p_i$,
+according as the coefficient of the leg's own length in $p_i$ is $0$ or~$1$.
+Then $z_i$ does not depend on $w_i$, and it is a constant plus a sum, over
+the other legs, of functions each of which is monotone in one length and
+changes by at most one per step.
+Such a sum takes every integer value between its extremes, so as the lengths
+range over the box, the pairs $(w_i,z_i)$ fill a full product of integer
+intervals $[a,b]\times[l,h]$.
+Since the conditions of \cref{lem:C4} on $(w_i,p_i)$ are boundary conditions
+together with the forbidden form $w=4p+1$, it suffices to check the corners of
+these rectangles and the forbidden values $w=5,9$.
+In Lean the decision trees are checked by \lean{decide +kernel}
+(\lean{check6}, \lean{check10}), and the constructions are proved in general.
+
+\paragraph{Selection lemmas.}
+The long legs are attached as tails to a shell by the following lemmas.
+In each, a supply labeling with cut $s$ and with $o$ legs of odd length is
+given, and the conclusion is an HZ labeling of the shell together with the
+attached legs.
+All are proved for arbitrary integers, with \lean{omega} discharging the final
+inequalities.
+\begin{enumerate}[label=(S\arabic*),leftmargin=2.5em]
+\item (Two of three.) If $s>o$ and $s<u\le v\le w$ with $u\ge4o-3$, then two
+  of $u,v,w$ can be attached.
+  The construction does not depend on the number of legs of the shell.
+\item (Three of four.) If $1\le s<u\le v\le w\le z\le 2s+2$, three of the four
+  legs can be attached as an offset-$s$ block.
+\item (Three tails.) If $\max(2,4o-3)\le x$ and
+  $s<x\le y\le z\le s+\fl{x/2}$, then $x,y,z$ can be attached.
+\item (Four tails.) If $t\le y\le x\le z$, $4o+2\le t$, $s<t$ and
+  $z\le s+\fl{t/2}$, then all four can be attached.
+\end{enumerate}
+
+\paragraph{Eight legs.}
+If there is a long leg, the four longest legs are supplied by
+\cref{thm:A4}, the other four are HZ, and \cref{cor:assemble} applies.
+Otherwise all legs are at most~$12$.
+All-$1$ is a star and all-$2$ is obtained by doubling.
+Otherwise a two-leg shell is chosen: the two unit legs if there are exactly
+two, and otherwise the shortest and the longest leg (never $(2,2)$).
+The remaining six legs are handled by $P_6=H_6$, or by a four-leg HZ labeling
+followed by \cref{lem:unit}.
+
+\paragraph{Nine legs.}
+Unit legs are removed and restored by \cref{lem:unit}.
+Let $2\le a\le b\le\dots\le h\le m$.
+If at most three legs are long, the three longest legs form the shell (or any
+triple outside $E$ if all legs are short), and the other six are covered by
+$P_6=H_6$.
+The multisets with no triple outside $E$ are HZ directly.
+Otherwise $f\ge13$.
+If $m\le2c$, the pair $(c,d)$ is supplied with cut
+$s=\fl{c/2}+\fl{d/2}$, and (S2) attaches three of $f,g,h,m$.
+An equal-leg variant covers the boundary case $s=f$.
+The four remaining legs, one of them long, are supplied by \cref{thm:A4}.
+If $m>2c$, either $(a,b,c,f)$ receives $m$ as one tail and $(d,e,g,h)$ is the
+shell, or the triple $(a,b,c)$ receives $f$ and $m$.
+The single exceptional configuration forces $f=g=h=m=2c+1$ and is handled by
+three equal tails on $(a,b)$.
+
+\paragraph{Ten legs.}
+Again unit legs are removed.
+Let $2\le a\le\dots\le j$, and put $H=\sum_{x\in\{a,b,c\}}\fl{x/2}$ and
+$p=H+\fl{f/2}$.
+If all legs are at most $12$, the second identity applies.
+If $f\le12<j$, the first six legs are covered by $P_6=H_6$ and the last four
+by \cref{thm:A4}.
+Otherwise $f\ge13$ and there are three cases.
+If $h>p$, then (S1) attaches two of $h,i,j$ to $(a,b,c,f)$.
+If $h\le p$ and $H<f$, then (S3) attaches $f,g,h$ to $(a,b,c)$, with a
+substitute triple when $(a,b,c)=(4,4,6)$.
+If $h\le p$ and $f\le H$, then (S4) attaches $c,d,e,f$ to the pair $(a,b)$.
+If $\fl{a/2}+\fl{b/2}=c$, then $a=b=c$ is even.
+In that case either the one-leg shell $f$ receives the five equal legs
+$a,\dots,e$, or the pair $(a,b)$ receives $c,d,e,f$ in one of three orders.
+In every case the four legs that remain include a long leg, so they are
+supplied by \cref{thm:A4}, and \cref{cor:assemble} concludes.
+
+The reduction proves that \cref{thm:A2,thm:A3,thm:A4} imply the Main
+Theorem.
+In Lean this is \lean{Spider.Pack.fromAlpha}, whose hypothesis
+\lean{AlphaBase} is the conjunction of the three supply statements.
+
+% =====================================================================
+\section{The four-leg supply theorem}\label{sec:A4}
+
+We follow the strategy of~\cite{NotesFourLeg}, re-proved in a form suitable for the
+kernel.
+Throughout, the legs are $a\le b\le c\le n$ with $n\ge13$.
+The case $a=1$ follows from the three-leg theorem by adding a leaf with the
+maximal label $q$ at the hub.
+So assume $a\ge2$.
+
+\subsection{The grid representation}
+Let $f$ be a supply labeling with $q$ edges and cut $U$, and put $V=q-U-1$.
+Represent a low label $x\in[0,U]$ by a \emph{row} $r_x$ and a high label
+$q-y$, $y\in[0,V]$, by a \emph{column} $c_y$.
+An edge between $r_x$ and $c_y$ has difference $q-(x+y)$.
+
+\begin{lemma}\label{lem:grid}
+A spanning spider on the rows $r_0,\dots,r_U$ and columns $c_0,\dots,c_V$,
+with hub $r_0$ and every edge joining a row to a column, is a supply labeling
+if and only if the \emph{cell sums} $x+y$ of its edges are
+$0,1,\dots,q-1$, each exactly once.
+\end{lemma}
+
+This is \lean{Grid.Spider.lalpha}.
+The representation turns a labeling into a combinatorial object on which local
+modifications act by translation.
+
+\subsection{Parts, pumps and closure}
+A \emph{state} is a list of paths in the grid: hub paths start at $r_0$, and
+free paths are components not yet joined to the hub.
+The invariant $\mathrm{Inv}(U,V,E)$ says that the vertices are exactly the
+rows $1..U$ and the columns $0..V$, and that the $E$ edges have cell sums
+$0,\dots,E-1$.
+A \emph{part} is a list of local actions relative to the current frame
+$(U,V)$.
+An action keeps a path, extends it by a body, or joins it through a body to
+the next free path.
+A part is \emph{valid} for $(\sigma,u,v,k)$ if its bodies use the new local
+rows $1..u$ and columns $1..v$ once each, its $k$ new edges have local cell
+sums $\sigma,\dots,\sigma+k-1$, and it maps an input port shape to an output
+port shape.
+Validity is a decidable property of finitely many local data.
+
+\begin{lemma}[Translation invariance]\label{lem:part}
+If a part is valid for $(\sigma,u,v,k)$, then applying it in any frame
+$(U,V)$ with $E=U+V+\sigma$ preserves the invariant, with new frame
+$(U+u,V+v)$ and $E+k$ edges.
+A \emph{pump} is a part with $k=u+v$ and equal input and output shapes, and
+it can be iterated any number of times.
+\end{lemma}
+
+This is proved once (\lean{apply\_inv}, \lean{Reach.part}, \lean{Reach.pumpZ}).
+A completed state whose last tail ends at a suitable port is extended by an
+alternating path with a prescribed start (\cref{lem:C4}).
+This gives a supply labeling (\lean{Reach.alpha}).
+Consequently, a family of labelings defined by an entry part, pumps iterated
+$t,v,w,\dots$ times and a terminal part is correct for all parameters as soon
+as finitely many parts are valid.
+The leg lengths of the family are explicit linear functions of the
+parameters, and each family becomes a single Lean theorem.
+
+\subsection{The balanced entry and the seven-terminal lift}
+Let $p$ be the number of odd legs among the three short ones.
+The balanced entry has frame $(3,3+p)$ and seven free terminals relative to
+the frame: the rows $-2,-1,0$ and the columns $-3,-2,-1,0$.
+Extending every terminal by one edge (four new rows and three new columns)
+returns the same terminal shape with rows and columns exchanged.
+On completed labelings containing this entry, the resulting \emph{half step}
+\begin{equation}\label{eq:lift}
+(a,b,c,n)\longmapsto(a+2,\,b+2,\,c+2,\,n+1)
+\end{equation}
+can be applied any number of times (\lean{Half.Pat.iter}).
+It preserves the hub label $0$, the three short leaves and the leaf distance
+of the long leg.
+In the grid calculus two half steps form a pump.
+We use the following observation.
+
+\begin{lemma}[Odd transposition]\label{lem:odd}
+After a single step the port shape is the transpose of the entry shape.
+Applying all subsequent parts in transposed form yields the families with
+$a=A+4t+2$ from the same part library that yields $a=A+4t$.
+\end{lemma}
+
+All transposed parts are again checked by \lean{decide}.
+This lemma lets one family of direct routers handle all $a\ge4$.
+It avoids a separate argument for the balanced cases $A\in\{4,5\}$ used
+in~\cite{NotesFourLeg}.
+
+\subsection{Longest leg at least 72}
+\begin{proposition}[\lean{R10.g72'}]\label{prop:g72}
+\Cref{thm:A4} holds when $n\ge72$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Let $2\le a\le b\le c\le n$, $n\ge72$, $d=b-a$ and $e=c-a$.
+\begin{itemize}[leftmargin=1.5em]
+\item $d\ge8$ (\emph{separated}): uniform routers ($384$ families, for
+  $c\ge b+8$ and $n\ge\fl{c/2}+23$) or a five-way joint router (for
+  $c<b+8$ and $n\ge\fl{b/2}+26$).
+\item $a\ge4$, $d\le7$, $e\le7$: put $A=4+(a\bmod2)$.
+  There are $72$ normalized bases $\Sp(A,A+d,A+e,T)$, each with a long leaf
+  at distance~$6$ from the cut.
+  Applying \eqref{eq:lift} $(a-A)/2$ times reaches $(a,b,c,\cdot)$, and the long leg is
+  completed by an alternating path of length $M\ge26$ with start~$6$.
+  This is admissible because $M\ge13$ and $M\ne25$.
+\item $a\ge4$, $d\le7$, $e\ge8$: direct routers ($1104$ families together
+  with $a\in\{2,3\}$) using \cref{lem:odd}, for $n\ge\fl{c/2}+23$.
+\item $a\in\{2,3\}$, $a=b$: the pump family $\Sp(2,2,c,n)$ for all $c$
+  (with separate even and odd branches); the pump family $\Sp(3,3,c,n)$ for
+  $c\ge22$; a small family for $c=3$; cones otherwise.
+\item $a\in\{2,3\}$, $b>a$: direct routers if $c\ge12$.
+  Otherwise the three-leg theorem plus one alternating tail (a \emph{cone}),
+  except for the triples $233$, $244$, $344$ in $E$, which have dedicated
+  families.
+\end{itemize}
+Every inequality used to enter a branch follows from $n\ge72$.
+\end{proof}
+
+\subsection{Longest leg between 13 and 71}
+There are $\binom{74}{4}-\binom{15}{4}=1{,}149{,}261$ sorted quadruples with
+$13\le n\le71$.
+The $61{,}832$ with $a=1$ are covered by the three-leg theorem.
+The remaining $1{,}087{,}429$ (with $a\ge2$) are covered in three layers,
+summarized in \cref{tab:bridge}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Layer & Quadruples & Method \\
+\midrule
+General theorems & $960{,}632$ & Boolean test \lean{genB}, soundness theorem \lean{genB\_sound}\\
+Router instances & $119{,}887$ & $5{,}278$ family theorems, instantiated \\
+Explicit certificates & $6{,}910$ & packed labelings, checker \lean{certB}\\
+\midrule
+Total & $1{,}087{,}429$ & coverage checked by a kernel walk \\
+\bottomrule
+\end{tabular}
+\caption{The three layers covering $2\le a\le b\le c\le n$, $13\le n\le71$.}
+\label{tab:bridge}
+\end{table}
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{General theorems} ($88.3\%$).
+  A Boolean function \lean{genB} decides whether one of the general families
+  applies to a quadruple, with any leg allowed as the tail.
+  The families are $\Sp(2,2,c,n)$, $\Sp(3,3,c,n)$, the small families, the
+  uniform, joint and direct routers, and the cones.
+  The theorem \lean{genB\_sound} states that \lean{genB} returning
+  \lean{true} implies a supply labeling.
+\item \emph{Router instances.}
+  For the remaining quadruples, routes produced by the generator are turned
+  into $5{,}278$ family theorems.
+  Each family consists of an entry, pumps, an optional odd step, further
+  parts, pumps and a terminal, followed by \cref{lem:C4}.
+  The families share $5{,}852$ stage lemmas and $2{,}056$ part-validity
+  certificates.
+  Each quadruple is an instance with concrete parameters, up to a
+  permutation of the legs.
+\item \emph{Explicit certificates.}
+  For the last $6{,}910$ quadruples the labels of each leg are packed into one
+  natural number in base $512$.
+  A linear-time checker \lean{certB} verifies them: injectivity of vertex and
+  edge labels via a bit set stored in one natural number, ranges, and the
+  alternation across the cut.
+  Its soundness theorem \lean{certB\_lalpha} is proved once.
+\end{enumerate}
+
+\emph{Coverage.}
+A function \lean{checkR} enumerates all sorted triples $(a,b,c)$ for fixed
+$n$ in decreasing order.
+It checks that the triples rejected by \lean{genB} appear, in order, at the
+heads of two residual lists, one for router instances and one for
+certificates.
+The theorem \lean{checkR\_sound} turns a successful run into the statement
+that all quadruples in the block are supplied.
+To bound kernel memory, the walk is split into blocks of about $6{,}000$
+triples, by ranges of $c$.
+
+% =====================================================================
+\section{The formalization}\label{sec:formal}
+
+\subsection{Statement}
+Leg lists are \lean{Spider.Arms := List Int} and \lean{Spider.Pos L} states
+that all entries are positive.
+A tree is presented by edge endpoint maps \lean{a b : E → V} and a root.
+The inductive predicate \lean{Shape L a b r} allows the canonical spider and
+the operations of hub union, adding a unit leg, and permuting legs.
+Each operation preserves the property of being the spider with leg list $L$.
+With
+\begin{lstlisting}
+structure Exact {X : Type} (f : X → Int) (l r : Int) : Prop where
+  bound : ∀ x, l ≤ f x ∧ f x ≤ r
+  inj   : ∀ {x y}, f x = f y → x = y
+  onto  : ∀ z, l ≤ z → z ≤ r → ∃ x, f x = z
+
+def Graceful (L : Arms) := ∃ (V E : Type) (a b : E → V) (r : V) (f : V → Int),
+  Shape L a b r ∧ Exact f 0 (total L) ∧ Exact (diff f a b) 1 (total L)
+
+def Alpha (L : Arms) := ∃ (X D : Type) (a b : D → Option X) (f : X → Int),
+  Shape L a b none ∧ 0 ≤ cut L ∧ cut L ≤ total L ∧ Exact f 1 (total L) ∧
+  Exact (diff (withRoot f) a b) 1 (total L) ∧
+  ∀ e, crosses (cut L) (withRoot f (a e)) (withRoot f (b e))
+\end{lstlisting}
+\lean{Graceful} is precisely the definition of a graceful labeling, and by
+\cref{lem:cut} \lean{Alpha} is precisely the existence of a supply labeling.
+Here \lean{withRoot} assigns the hub the label $0$, and \lean{cut L} is
+$\kappa(L)$.
+The supply statements are the fields of
+\begin{lstlisting}
+structure AlphaBase : Prop where
+  two   : ∀ a b : ℤ, 1 ≤ a → 1 ≤ b → a ≠ 2 ∨ b ≠ 2 → Alpha [a, b]
+  three : ∀ a b c : ℤ, 2 ≤ a → a ≤ b → b ≤ c →
+            ¬ Nine.exceptional a b c → Alpha [a, b, c]
+  four  : ∀ a b c d : ℤ, 1 ≤ a → a ≤ b → b ≤ c → c ≤ d → 13 ≤ d →
+            Alpha [a, b, c, d]
+\end{lstlisting}
+and the final theorem is \lean{Spider.Pack.fromAlpha alphaBase}.
+The definitions above, and the reduction \lean{fromAlpha}, are used without
+any modification from that earlier version.
+
+\subsection{Organization}
+The development consists of three libraries (\cref{tab:size}).
+The earlier version was checked with Lean~4.19.0.
+The complete development is built with Lean~4.24.0 and Mathlib~v4.24.0, and
+the 74 reduction modules compile unchanged there.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Library & Content & Files & Lines \\
+\midrule
+\lean{R02} & definitions, reduction (\cref{sec:prelim,sec:reduction}) & 74 & 13{,}616\\
+\lean{Ariadne} & paths with prescribed starts, three-leg supply & 67 & 46{,}105\\
+\lean{AlphaSupply} & A2, A3, A4, integration & 288 & 258{,}512\\
+\quad of which generated & finite range $13\le n\le71$ & 238 & \\
+\bottomrule
+\end{tabular}
+\caption{Size of the formal development.}
+\label{tab:size}
+\end{table}
+
+\subsection{Kernel-checked computation}
+All finite facts are established by \lean{decide} or \lean{decide +kernel}.
+The latter skips elaboration-time evaluation, but the kernel still checks the
+proof term \lean{of\_decide\_eq\_true (Eq.refl true)}.
+Thus no axiom beyond the three standard ones enters.
+In contrast, \lean{native\_decide} would add \lean{Lean.ofReduceBool} and trust
+the compiler; it is not used anywhere.
+Kernel evaluation relies on Lean's built-in arbitrary-precision arithmetic on
+natural number literals.
+For this reason certificates are packed into natural numbers, and the
+duplicate test in \lean{certB} uses a single natural number as a bit set.
+
+\subsection{Verification record}
+On a machine with 4 cores and 16\,GB of memory, the build script, run on a
+fresh copy of the standalone package described in the data availability
+statement, built all three libraries from source in $4{,}371$\,s of
+wall-clock time, with no errors; Mathlib was taken from its official build
+cache.
+The heaviest modules use several gigabytes of memory each during kernel
+checking (the largest three-leg certificate needs most of the 16\,GB on its
+own), so the build script runs them one to four at a time; the peak memory
+use was about $14$\,GB.
+Every \lean{\#print axioms} line in the rebuild log mentions only
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+\lean{sorryAx}, \lean{Lean.ofReduceBool} and \lean{Lean.trustCompiler} do not
+occur.
+The source files contain no \lean{sorry}, \lean{admit}, \lean{axiom},
+\lean{native\_decide} or \lean{unsafe}.
+The combined repository, which also contains the six- and seven-leg proofs,
+was likewise built from a fresh clone without errors, and every one of its
+486 compiled modules was then replayed through the kernel with
+\texttt{lean4checker}~4.24.0, without failures.
+
+\subsection{Role of untrusted code}
+Python programs extracted routes and labelings from the constructive proofs
+of~\cite{NotesFourLeg} and emitted Lean source files.
+Their correctness is irrelevant to the result: everything they emit is
+checked by the kernel against the definitions above.
+They are not needed to check the proof and are not part of the artifact.
+No outcome of an external computation, and no ``closed'' verdict of an earlier
+report, is used as a hypothesis.
+
+% =====================================================================
+\section{Concluding remarks}\label{sec:concl}
+
+The Main Theorem settles spiders with eight, nine and ten legs.
+Combined with the theorems for at most six legs
+\cite{PanpaPoomsaard2016,PanpaImnangWasuanankul2025,Rhys2026six} and, once
+confirmed, the seven-leg result of~\cite{Rhys2026seven}, it shows that every
+spider with at most ten legs is graceful.
+The proof relies on supply labelings of spiders with at most four legs, a
+structure that might be useful for other fixed numbers of legs.
+We mention some points to be addressed in the full version.
+\begin{itemize}[leftmargin=1.5em]
+\item The finite range $13\le n\le71$ of \cref{thm:A4} is settled only by
+  kernel-checked computation.
+  A further extension of the general families, for instance applying
+  \cref{lem:odd} to the uniform and joint routers, should shrink it.
+\item Whether the eleven triples in $E$ and the pair $(2,2)$ are genuinely
+  unsupplied is not needed here.
+\end{itemize}
+
+\section*{Acknowledgments}
+This work made extensive use of AI systems.
+The mathematical proofs and their audits were carried out with ChatGPT and
+Codex (OpenAI).
+The Lean formalization was carried out with Codex (OpenAI) and Claude
+(Anthropic), and this manuscript was drafted with Claude.
+All mathematical claims behind the Main Theorem are verified by the Lean
+kernel; the author is responsible for the content of this paper.
+
+\section*{Data availability}
+The Lean sources (including all certificates), the build script and the
+verification logs are available in the repository
+\url{https://github.com/stksk310/graceful-spider},
+which also contains Lean proofs for spiders with six and seven legs and a
+statement of the six- to ten-leg results with a single definition of graceful
+labelings, and are archived on Zenodo, DOI: [to be inserted].
+The proof of the Main Theorem uses $429$ of the Lean files there.
+The file \texttt{verification/8-10-legs/SHA256SUMS} lists the SHA-256
+checksums of these files and of the build script, and the script
+\texttt{scripts/export-810.sh} reconstructs from the repository the
+standalone package that this file describes.
+The SHA-256 of \texttt{verification/8-10-legs/SHA256SUMS} is
+\begin{center}
+\small\texttt{76ae934ead8056592d8fe06d8eb565810c0d542088db19a3f6e16147523e7d35}.
+\end{center}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

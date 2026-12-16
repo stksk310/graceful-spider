@@ -1,0 +1,34 @@
+== 10:51:18 lake env lean AlphaSupply/AxiomsComplete.lean
+graceful810_complete : ∀ (L : Spider.Arms),
+  List.length L = 8 ∨ List.length L = 9 ∨ List.length L = 10 → Spider.Pos L → Spider.Graceful L
+graceful8_complete : ∀ (L : Spider.Arms), List.length L = 8 → Spider.Pos L → Spider.Graceful L
+graceful9_complete : ∀ (L : Spider.Arms), List.length L = 9 → Spider.Pos L → Spider.Graceful L
+graceful10_complete : ∀ (L : Spider.Arms), List.length L = 10 → Spider.Pos L → Spider.Graceful L
+AlphaSupply.alphaBase : Spider.Pack.AlphaBase
+structure Spider.Pack.AlphaBase : Prop
+number of parameters: 0
+fields:
+  Spider.Pack.AlphaBase.two : ∀ (a b : ℤ), 1 ≤ a → 1 ≤ b → a ≠ 2 ∨ b ≠ 2 → Spider.Alpha [a, b]
+  Spider.Pack.AlphaBase.three : ∀ (a b c : ℤ), 2 ≤ a → a ≤ b → b ≤ c → ¬Nine.exceptional a b c → Spider.Alpha [a, b, c]
+  Spider.Pack.AlphaBase.four : ∀ (a b c d : ℤ), 1 ≤ a → a ≤ b → b ≤ c → c ≤ d → 13 ≤ d → Spider.Alpha [a, b, c, d]
+constructor:
+  Spider.Pack.AlphaBase.mk (two : ∀ (a b : ℤ), 1 ≤ a → 1 ≤ b → a ≠ 2 ∨ b ≠ 2 → Spider.Alpha [a, b])
+    (three : ∀ (a b c : ℤ), 2 ≤ a → a ≤ b → b ≤ c → ¬Nine.exceptional a b c → Spider.Alpha [a, b, c])
+    (four : ∀ (a b c d : ℤ), 1 ≤ a → a ≤ b → b ≤ c → c ≤ d → 13 ≤ d → Spider.Alpha [a, b, c, d]) : Spider.Pack.AlphaBase
+'graceful810_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'graceful8_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'graceful9_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'graceful10_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.alphaBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.a4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.FB.finiteBridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.R10.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.R10.directSmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.R10.p22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.R10.p33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.Uni.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.Joint.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.Double.direct4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.Double.direct23' depends on axioms: [propext, Classical.choice, Quot.sound]
+== rc=0 elapsed=56s
+CLEANDONE

@@ -1,0 +1,22 @@
+name = "graceful_spider_8_10"
+version = "1.0.0"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.24.0"
+
+# Three-leg supply theorem and paths with prescribed starts (only the modules
+# used by the final theorem are included).
+[[lean_lib]]
+name = "Ariadne"
+
+# Reduction of 8-10 legs to the supply statements (unchanged R02 sources).
+[[lean_lib]]
+name = "R02"
+srcDir = "R02"
+roots = ["All", "Audit", "Bag", "Band", "BaseAlpha", "Basics", "Boundary", "Boxes", "Certificate", "Cfour", "Columns", "Conclusion", "Cover", "Decode", "Dense", "Equal", "ExNine", "Extract", "Finite", "Forms", "Fusion", "Graph", "Half", "Hole", "Long", "Main", "Mirror", "Nest", "Nine", "Normalize", "Odd", "Offset", "Pair", "Paths", "Prefix", "Quad0", "Quad1", "Quad10", "Quad11", "Quad12", "Quad13", "Quad14", "Quad15", "Quad16", "Quad17", "Quad18", "Quad19", "Quad2", "Quad3", "Quad4", "Quad5", "Quad6", "Quad7", "Quad8", "Quad9", "Quads", "Rank", "Route", "Row", "Runs", "Scale", "Schedule", "Single", "Support", "Table", "Tails", "Take", "Tile", "Trace", "Tree10", "Tree6", "Tree9", "Two", "Verified"]
+
+# A2, A3, A4, the finite bridge and the final theorem.
+[[lean_lib]]
+name = "AlphaSupply"

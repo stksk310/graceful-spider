@@ -1,0 +1,101 @@
+\begin{thebibliography}{10}
+
+\bibitem{BahlsLakeWertheim2010}
+Patrick Bahls, Sara Lake, and Andrew Wertheim.
+\newblock Gracefulness of families of spiders.
+\newblock {\em Involve}, 3(3):241--247, 2010.
+
+\bibitem{Lean4}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean} 4 theorem prover and programming language.
+\newblock In {\em Automated Deduction -- CADE 28}, volume 12699 of {\em Lecture
+  Notes in Computer Science}, pages 625--635. Springer, 2021.
+
+\bibitem{DumitruNacu2026}
+Bogdan Dumitru and Mihai Nacu.
+\newblock Alternating extremes in graceful labelings of full binary trees and
+  spider trees, 2026.
+\newblock Preprint, arXiv:2607.12597.
+
+\bibitem{Gallian}
+Joseph~A. Gallian.
+\newblock A dynamic survey of graph labeling.
+\newblock {\em Electron. J. Combin.}, DS6, 2026.
+\newblock Dynamic survey, 29th edition, November 6, 2026.
+
+\bibitem{HuangKotzigRosa1982}
+C.~Huang, A.~Kotzig, and A.~Rosa.
+\newblock Further results on tree labellings.
+\newblock {\em Util. Math.}, 21:31--48, 1982.
+
+\bibitem{PanpaImnangWasuanankul2025}
+A.~Panpa, S.~Imnang, and T.~Wasuanankul.
+\newblock Graceful labeling of spider graphs with at most five legs.
+\newblock {\em J. Appl. Math.}, 2025.
+\newblock Vol.~2025, Art.~ID 5826777.
+
+\bibitem{PanpaPoomsaard2016}
+A.~Panpa and T.~Poomsa-ard.
+\newblock On graceful spider graphs with at most four legs of lengths greater
+  than one.
+\newblock {\em J. Appl. Math.}, 2016.
+\newblock Vol.~2016, Art.~ID 5327026.
+
+\bibitem{Rhys2026seven}
+Kelly Rhys.
+\newblock Every seven-legged spider is graceful: a computer-assisted proof,
+  2026.
+\newblock Preprint, version~1.1, Zenodo, 24 November 2026,
+  \url{https://doi.org/10.5281/zenodo.24507352}.
+
+\bibitem{Rhys2026six}
+Kelly Rhys.
+\newblock Every six-legged spider is graceful: rooted offsets and
+  alpha-labeling composition, 2026.
+\newblock Preprint, version~2.3, Zenodo,
+  \url{https://doi.org/10.5281/zenodo.24506148}.
+
+\bibitem{Ringel1964}
+Gerhard Ringel.
+\newblock Problem 25.
+\newblock In {\em Theory of Graphs and its Applications (Proc. Sympos.
+  Smolenice, 1963)}, page 162. Publ. House Czechoslovak Acad. Sci., Prague,
+  1964.
+
+\bibitem{Rosa1967}
+Alexander Rosa.
+\newblock On certain valuations of the vertices of a graph.
+\newblock In {\em Theory of Graphs (Internat. Sympos., Rome, 1966)}, pages
+  349--355. Gordon and Breach, New York; Dunod, Paris, 1967.
+
+\bibitem{Artifact}
+Keisuke Sato.
+\newblock Every spider with eight, nine or ten legs is graceful: {Lean} 4
+  formalization, 2026.
+\newblock Lean sources in \url{https://github.com/stksk310/graceful-spider}.
+  Zenodo, DOI: [to be inserted].
+
+\bibitem{NotesReduction}
+Keisuke Sato.
+\newblock Graceful spiders with 8--10 legs: paper proof of the two coefficient
+  identities (in {Japanese}), 2026.
+\newblock Unpublished research note.
+
+\bibitem{NotesFourLeg}
+Keisuke Sato.
+\newblock Hub-zero $\alpha$-labelings of four-leg spiders with longest leg at
+  least 13 (in {Japanese}), 2026.
+\newblock Unpublished research notes.
+
+\bibitem{ShanZhong2026}
+Songling Shan and Yucheng Zhong.
+\newblock Graceful labeling of two families of spiders, 2026.
+\newblock Preprint, arXiv:2605.14295.
+
+\bibitem{Mathlib2020}
+{The mathlib Community}.
+\newblock The {Lean} mathematical library.
+\newblock In {\em Proceedings of the 9th ACM SIGPLAN International Conference
+  on Certified Programs and Proofs (CPP 2020)}, pages 367--381. ACM, 2020.
+
+\end{thebibliography}
