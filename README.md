@@ -52,9 +52,14 @@ The standalone package uses 429 of the 490 Lean files in this repository, the sa
 
 The standalone package carries the same licenses as this repository: [Apache 2.0](verification/8-10-legs/LICENSE) for its Lean sources and build script and [CC BY 4.0](papers/8-10-legs/LICENSE) for its preprint.
 
+## Zenodo records
+
+- **Software v1.0.0** · [Every spider with six to ten legs is graceful: Lean 4 formalization](https://doi.org/10.5281/zenodo.25272646)
+- **Preprint** · [Every spider with eight, nine or ten legs is graceful, with a proof checked in Lean 4](https://doi.org/10.5281/zenodo.25272678)
+
 ## Manuscript status
 
-Both manuscripts are drafts. The 8–10 leg preprint still contains a placeholder for the Zenodo DOI. The Japanese proof book is available as [PDF](papers/6-7-legs/PROOF_BOOK_JA.pdf), [Markdown](papers/6-7-legs/PROOF_BOOK_JA.md) and [TeX](papers/6-7-legs/PROOF_BOOK_JA.tex).
+Both manuscripts are drafts. The Japanese proof book is available as [PDF](papers/6-7-legs/PROOF_BOOK_JA.pdf), [Markdown](papers/6-7-legs/PROOF_BOOK_JA.md) and [TeX](papers/6-7-legs/PROOF_BOOK_JA.tex).
 
 The proof book was written for an earlier distribution and predates the Lean formalization in this repository. Its chapter on finite certificates refers to Python checkers (`src/verify.py`, `vendor/ainf37/`) that are not included here, and its closing remark that no Lean formalization exists is superseded by the Lean proofs above. The finite data that the Lean proofs use are embedded in the Lean sources; [certificates](certificates) holds supplementary copies only.
 
