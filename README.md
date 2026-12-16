@@ -50,10 +50,19 @@ bash scripts/export-810.sh ../spider-810
 
 The standalone package uses 429 of the 490 Lean files in this repository, the same toolchain and build script, and its own two Lake configuration files. The [fresh-clone log](verification/8-10-legs/logs/fresh_clone_build.log.gz) records a successful standalone run in 4,371 seconds. The [axiom report](verification/axioms-8-10.log) lists the dependencies of the final theorem.
 
-The original standalone package supplies the [Apache 2.0 license](verification/8-10-legs/LICENSE) for its Lean sources and build script and [CC BY 4.0](papers/8-10-legs/LICENSE) for its preprint. No repository-wide license has been selected.
+The standalone package carries the same licenses as this repository: [Apache 2.0](verification/8-10-legs/LICENSE) for its Lean sources and build script and [CC BY 4.0](papers/8-10-legs/LICENSE) for its preprint.
 
 ## Manuscript status
 
 Both manuscripts are drafts. The 8–10 leg preprint still contains a placeholder for the Zenodo DOI. The Japanese proof book is available as [PDF](papers/6-7-legs/PROOF_BOOK_JA.pdf), [Markdown](papers/6-7-legs/PROOF_BOOK_JA.md) and [TeX](papers/6-7-legs/PROOF_BOOK_JA.tex).
 
 The proof book was written for an earlier distribution and predates the Lean formalization in this repository. Its chapter on finite certificates refers to Python checkers (`src/verify.py`, `vendor/ainf37/`) that are not included here, and its closing remark that no Lean formalization exists is superseded by the Lean proofs above. The finite data that the Lean proofs use are embedded in the Lean sources; [certificates](certificates) holds supplementary copies only.
+
+## License
+
+Copyright 2026 Keisuke Sato.
+
+- The Lean sources and scripts are licensed under the [Apache License 2.0](LICENSE). This covers `lean/`, `scripts/`, the `build.sh` files, and the Lake configuration in `verification/8-10-legs/lean/`.
+- Everything else is licensed under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0) (CC BY 4.0). This covers the papers in `papers/`, the certificates in `certificates/`, the verification records in `verification/`, and this README.
+
+Mathlib and the other dependencies fetched by Lake are not part of this repository and keep their own licenses.
