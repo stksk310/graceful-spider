@@ -70,7 +70,7 @@ Alexander Rosa.
 
 \bibitem{Artifact}
 Keisuke Sato.
-\newblock Every spider with eight, nine or ten legs is graceful: {Lean} 4
+\newblock Every spider with six to ten legs is graceful: {Lean} 4
   formalization, 2026.
 \newblock Lean sources in \url{https://github.com/stksk310/graceful-spider}.
   Zenodo, DOI: [to be inserted].

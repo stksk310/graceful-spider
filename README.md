@@ -1,4 +1,4 @@
-# Graceful spiders
+# Graceful spiders with six to ten legs
 
 Lean 4 proofs that every spider with **six, seven, eight, nine or ten legs** of arbitrary positive integer lengths is graceful. The length of a leg is measured in edges. The hub label is unrestricted.
 
