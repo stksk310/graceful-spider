@@ -1,0 +1,7 @@
+Spider.graceful11_complete : ∀ (L : Spider.Arms), List.length L = 11 → Spider.Pos L → Spider.Graceful L
+@AlphaSupply.Unified.graceful11 : ∀ {n : ℕ}, n = 11 → ∀ (l : Fin n → ℕ), Ariadne.Positive l → Ariadne.GracefulSpider l
+@AlphaSupply.Unified.graceful6to11 : ∀ {n : ℕ},
+  6 ≤ n ∧ n ≤ 11 → ∀ (l : Fin n → ℕ), Ariadne.Positive l → Ariadne.GracefulSpider l
+'Spider.graceful11_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.Unified.graceful11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlphaSupply.Unified.graceful6to11' depends on axioms: [propext, Classical.choice, Quot.sound]
