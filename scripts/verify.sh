@@ -10,3 +10,5 @@ lake build Ariadne
 lake build AlphaSupply.Unified
 lake env lean Ariadne/Verify/Axioms.lean
 lake env lean AlphaSupply/Axioms.lean
+cd ..
+bash scripts/build-11.sh

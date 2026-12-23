@@ -1,0 +1,94 @@
+# lean4checker v4.24.0 (https://github.com/leanprover/lean4checker, tag v4.24.0)
+# Each built module Eleven.* was replayed through the Lean kernel with 'lake env lean4checker <Module>'
+# (without --fresh: imports are taken from their .olean files), on the build of the lean/ tree
+# 8bf794bd12d7896f760386a05ef8f2ada072a71d described in README.md. Two jobs ran in parallel.
+#
+# Not checked here:
+#   Eleven/Axioms.lean  only prints axioms and is not built as a module.
+#   Eleven.lean         contains only 'import Eleven.Graceful6to11' and no declarations. Given the name
+#                       'Eleven', lean4checker replays all modules Eleven.* at once, which ran out of
+#                       memory on this 16 GB machine; the modules were replayed one by one instead.
+#
+# result module seconds
+OK Eleven.A4Small 68s
+OK Eleven.A5Part0 29s
+OK Eleven.A5Part1 12s
+OK Eleven.A5Part2 18s
+OK Eleven.A5Part3 25s
+OK Eleven.A5Part4 41s
+OK Eleven.A5Part5 44s
+OK Eleven.Coverage 3s
+OK Eleven.Cut 2s
+OK Eleven.DenseFive 48s
+OK Eleven.DenseSeven 11s
+OK Eleven.Enum 2s
+OK Eleven.Far 5s
+OK Eleven.Graceful11 4s
+OK Eleven.Graceful6to11 3s
+OK Eleven.Hit 5s
+OK Eleven.Hub 3s
+OK Eleven.Lane 2s
+OK Eleven.LinkA 55s
+OK Eleven.LinkB0 10s
+OK Eleven.LinkB1 13s
+OK Eleven.LinkB10 12s
+OK Eleven.LinkB2 8s
+OK Eleven.LinkB3 15s
+OK Eleven.LinkB4 16s
+OK Eleven.LinkB5 13s
+OK Eleven.LinkB7 9s
+OK Eleven.LinkB8 12s
+OK Eleven.LinkB9 10s
+OK Eleven.LinkBase 2s
+OK Eleven.LinkC44 7s
+OK Eleven.LinkC45 7s
+OK Eleven.LinkC46 6s
+OK Eleven.Long11 3s
+OK Eleven.LongCover 15s
+OK Eleven.Loop 4s
+OK Eleven.Mid 8s
+OK Eleven.Plan 3s
+OK Eleven.Quad21 13s
+OK Eleven.Reduce 4s
+OK Eleven.RowSpec 1s
+OK Eleven.Rows 7s
+OK Eleven.Select11 4s
+OK Eleven.Seven 9s
+OK Eleven.SevenBlk0 90s
+OK Eleven.SevenBlk1 97s
+OK Eleven.SevenBlk10 86s
+OK Eleven.SevenBlk11 77s
+OK Eleven.SevenBlk2 94s
+OK Eleven.SevenBlk3 85s
+OK Eleven.SevenBlk4 95s
+OK Eleven.SevenBlk5 81s
+OK Eleven.SevenBlk6 98s
+OK Eleven.SevenBlk7 105s
+OK Eleven.SevenBlk8 85s
+OK Eleven.SevenBlk9 84s
+OK Eleven.SevenDir0 22s
+OK Eleven.SevenDir1 23s
+OK Eleven.SevenDir2 26s
+OK Eleven.SevenDir3 24s
+OK Eleven.SevenDirect 5s
+OK Eleven.SevenForms 3s
+OK Eleven.SevenTab 3s
+OK Eleven.SevenTab0 69s
+OK Eleven.SevenTab1 63s
+OK Eleven.SevenTab2 63s
+OK Eleven.SevenTab3 64s
+OK Eleven.Short 22s
+OK Eleven.Split 3s
+OK Eleven.Sym 2s
+OK Eleven.Three 4s
+OK Eleven.Tiny 6s
+OK Eleven.TreeFixed 1s
+OK Eleven.TreeFixed0 172s
+OK Eleven.TreeFixedWin 5s
+OK Eleven.TreeFree 1s
+OK Eleven.TreeFree0 202s
+OK Eleven.TreeFree1 198s
+OK Eleven.TreeFree2 198s
+OK Eleven.TreeFree3 437s
+OK Eleven.TreeFreeWin 27s
+DONE 81 modules, 81 OK, 0 FAIL

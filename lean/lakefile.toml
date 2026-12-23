@@ -14,6 +14,9 @@ name = "Ariadne"
 name = "AlphaSupply"
 
 [[lean_lib]]
+name = "Eleven"
+
+[[lean_lib]]
 name = "R02"
 srcDir = "R02"
 roots = ["All", "Audit", "Bag", "Band", "BaseAlpha", "Basics", "Boundary", "Boxes", "Certificate", "Cfour", "Columns", "Conclusion", "Cover", "Decode", "Dense", "Equal", "ExNine", "Extract", "Finite", "Forms", "Fusion", "Graph", "Half", "Hole", "Long", "Main", "Mirror", "Nest", "Nine", "Normalize", "Odd", "Offset", "Pair", "Paths", "Prefix", "Quad0", "Quad1", "Quad10", "Quad11", "Quad12", "Quad13", "Quad14", "Quad15", "Quad16", "Quad17", "Quad18", "Quad19", "Quad2", "Quad3", "Quad4", "Quad5", "Quad6", "Quad7", "Quad8", "Quad9", "Quads", "Rank", "Route", "Row", "Runs", "Scale", "Schedule", "Single", "Support", "Table", "Tails", "Take", "Tile", "Trace", "Tree10", "Tree6", "Tree9", "Two", "Verified"]
